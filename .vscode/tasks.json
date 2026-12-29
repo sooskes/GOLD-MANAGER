@@ -1,0 +1,46 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Goma",
+            "type": "process",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-I",
+                "C:\\Users\\sadra.co\\Libraries\\SFML-3.1.0\\include",
+                "-I",
+                "C:\\Users\\sadra.co\\Libraries\\TGUI-1.13\\include",
+                "${workspaceFolder}\\main.cpp",
+                "-L",
+                "C:\\Users\\sadra.co\\Libraries\\TGUI-1.13\\lib",
+                "-L",
+                "C:\\Users\\sadra.co\\Libraries\\SFML-3.1.0\\lib",
+                "-ltgui",
+                "-lsfml-graphics",
+                "-lsfml-window",
+                "-lsfml-system",
+                "-lgdi32",
+                "-mwindows",
+                "-o",
+                "${workspaceFolder}\\goma.exe"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Run Goma",
+            "type": "process",
+            "command": "${workspaceFolder}\\goma.exe",
+            "dependsOn": "Build Goma",
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ]
+}
