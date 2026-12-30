@@ -89,7 +89,6 @@ enum class CuttingMeasurement : std::size_t
     TotalWeight,
     RequestedWeights,
     Length,
-    Width,
     HeightAtEndA,
     HeightAtEndB,
     Purity,
@@ -109,7 +108,6 @@ struct CuttingPlan
 {
     bool valid{};
     double length{};
-    double width{};
     double heightAtA{};
     double heightAtB{};
     double purity{};
@@ -149,6 +147,7 @@ bool darkMode = false;
 bool persianLanguage = true;
 bool settingsVisible = false;
 bool cuttingFeatureVisible = false;
+bool documentSectionVisible = false;
 bool borderlessFullscreen = false;
 std::optional<std::filesystem::path> appSettingsFile;
 float uiScale = 1.f;
@@ -162,6 +161,7 @@ std::vector<tgui::Widget::Ptr> sidebarWidgets;
 std::vector<tgui::Widget::Ptr> dashboardWidgets;
 std::vector<tgui::Widget::Ptr> settingsWidgets;
 std::vector<tgui::Widget::Ptr> cuttingWidgets;
+std::vector<tgui::Widget::Ptr> documentWidgets;
 std::vector<tgui::Widget::Ptr>* currentWidgets = nullptr;
 std::array<CuttingInput, CuttingInputCount> cuttingInputs;
 std::size_t cuttingResultElement{};
@@ -1147,7 +1147,6 @@ void calculateCuttingPlan()
 
     const double totalWeight = measurements[static_cast<std::size_t>(CuttingMeasurement::TotalWeight)];
     const double length = measurements[static_cast<std::size_t>(CuttingMeasurement::Length)];
-    const double width = measurements[static_cast<std::size_t>(CuttingMeasurement::Width)];
     const double heightAtA = measurements[static_cast<std::size_t>(CuttingMeasurement::HeightAtEndA)];
     const double heightAtB = measurements[static_cast<std::size_t>(CuttingMeasurement::HeightAtEndB)];
     const double purity = measurements[static_cast<std::size_t>(CuttingMeasurement::Purity)];
@@ -1222,7 +1221,7 @@ void calculateCuttingPlan()
         distancesFromA.push_back(distanceForWeight(cumulativeWeight));
     }
 
-    cuttingPlan = {true, length, width, heightAtA, heightAtB, purity,
+    cuttingPlan = {true, length, heightAtA, heightAtB, purity,
                    requestedWeights, sourcePieceWeights, distancesFromA};
     cuttingPageIndex = 0;
     refreshCuttingResultPage();
@@ -1265,6 +1264,12 @@ void drawSettings(sf::RenderWindow& window)
     drawRect(window, 300.f, 238.f, 510.f, 225.f, colors.raised, colors.border);
     drawRect(window, 832.f, 238.f, 542.f, 225.f, colors.raised, colors.border);
     drawRect(window, 300.f, 487.f, 1074.f, 125.f, colors.raised, colors.border);
+}
+
+void drawDocumentSection(sf::RenderWindow& window)
+{
+    const Palette& colors = palette();
+    drawRect(window, 274.f, 150.f, 1126.f, 715.f, colors.surface, colors.border);
 }
 
 void drawCuttingFeature(sf::RenderWindow& window)
@@ -1495,13 +1500,15 @@ void setWindowMode(sf::RenderWindow& window, tgui::Gui& gui, bool fullscreen)
     saveSettings();
 }
 
-void setCurrentSection(bool showSettings, bool showCuttingFeature)
+void setCurrentSection(bool showSettings, bool showCuttingFeature, bool showDocumentSection)
 {
     settingsVisible = showSettings;
     cuttingFeatureVisible = showCuttingFeature;
-    setWidgetsVisible(dashboardWidgets, !showSettings && !showCuttingFeature);
+    documentSectionVisible = showDocumentSection;
+    setWidgetsVisible(dashboardWidgets, !showSettings && !showCuttingFeature && !showDocumentSection);
     setWidgetsVisible(settingsWidgets, showSettings);
     setWidgetsVisible(cuttingWidgets, showCuttingFeature);
+    setWidgetsVisible(documentWidgets, showDocumentSection);
     updateHeader();
 }
 } // namespace
@@ -1534,8 +1541,9 @@ int main()
     addLabel(gui, "GOLD DESK", "میز طلا", 73.f, 50.f, 10, Tone::Muted, true);
     addLabel(gui, "MENU", "فهرست", 27.f, 111.f, 10, Tone::Muted, true);
 
-    const std::array<std::pair<std::string, std::string>, 6> navigation{{
-        {"Overview", "نمای کلی"}, {"Transactions", "تراکنش‌ها"}, {"Inventory", "موجودی"},
+    const std::array<std::pair<std::string, std::string>, 7> navigation{{
+        {"Overview", "نمای کلی"}, {"Register Document", "ثبت سند"},
+        {"Transactions", "تراکنش‌ها"}, {"Inventory", "موجودی"},
         {"Reports", "گزارش‌ها"}, {"Melted Gold Bar Cutting", "قیچی شمش ابشده"},
         {"Settings", "تنظیمات"}}};
 
@@ -1582,6 +1590,9 @@ int main()
     addLabel(gui, "Entries will appear here when available.",
              "پس از ثبت، اطلاعات در این بخش نمایش داده می‌شود.",
              1000.f, 500.f, 12, Tone::Muted);
+
+    currentWidgets = &documentWidgets;
+    addLabel(gui, "Register Document", "ثبت سند", 326.f, 180.f, 22, Tone::Primary, true);
 
     currentWidgets = &settingsWidgets;
     addLabel(gui, "Settings", "تنظیمات", 326.f, 180.f, 22, Tone::Primary, true);
@@ -1647,7 +1658,6 @@ int main()
         {"Total bar weight (g)", "وزن کل شمش (گرم)"},
         {"Desired weight at 750 (g)", "وزن هدف در عیار ۷۵۰ (g)"},
         {"Bar length (mm)", "طول شمش (mm)"},
-        {"Bar width (mm)", "عرض شمش (mm)"},
         {"Height at End A (mm)", "ارتفاع انتهای A (mm)"},
         {"Height at End B (mm)", "ارتفاع انتهای B (mm)"},
         {"Bar purity (1-999)", "عیار شمش (۱ تا ۹۹۹)"},
@@ -1656,9 +1666,9 @@ int main()
     for (std::size_t i = 0; i < cuttingFieldLabels.size(); ++i)
     {
         const bool purityField = i == static_cast<std::size_t>(CuttingMeasurement::Purity);
-        const float x = purityField ? inputColumns[1] : inputColumns[i % inputColumns.size()];
-        const float labelY = purityField ? 400.f : (i < 3 ? 248.f : 334.f);
-        const float inputY = purityField ? 418.f : (i < 3 ? 272.f : 358.f);
+        const float x = purityField ? inputColumns[2] : inputColumns[i % inputColumns.size()];
+        const float labelY = i < 3 ? 248.f : 334.f;
+        const float inputY = i < 3 ? 272.f : 358.f;
         addLabel(gui, cuttingFieldLabels[i].first, cuttingFieldLabels[i].second,
                  x, labelY, 12, Tone::Secondary);
 
@@ -1724,20 +1734,22 @@ int main()
                                 ButtonRole::Navigation, ChoiceGroup::None, -1, static_cast<int>(i));
         const bool isSettings = navigation[i].first == "Settings";
         const bool isCuttingFeature = navigation[i].first == "Melted Gold Bar Cutting";
-        button->onPress([i, isSettings, isCuttingFeature]
+        const bool isDocumentSection = navigation[i].first == "Register Document";
+        button->onPress([i, isSettings, isCuttingFeature, isDocumentSection]
         {
             selectedNavigation = static_cast<int>(i);
-            setCurrentSection(isSettings, isCuttingFeature);
+            setCurrentSection(isSettings, isCuttingFeature, isDocumentSection);
         });
     }
-    auto exitButton = addButton(gui, "Exit", "خروج", 10.f, 432.f, 224.f, 40.f,
+    auto exitButton = addButton(gui, "Exit", "خروج", 10.f, 481.f, 224.f, 40.f,
                                 ButtonRole::Navigation);
     exitButton->onPress([&window] { window.close(); });
-    addLabel(gui, "YOUR STORE", "فروشگاه شما", 27.f, 500.f, 10, Tone::Muted, true);
-    addLabel(gui, "Open for business", "فروشگاه باز است", 46.f, 526.f, 13, Tone::Secondary);
+    addLabel(gui, "YOUR STORE", "فروشگاه شما", 27.f, 550.f, 10, Tone::Muted, true);
+    addLabel(gui, "Open for business", "فروشگاه باز است", 46.f, 576.f, 13, Tone::Secondary);
 
     setWidgetsVisible(settingsWidgets, false);
     setWidgetsVisible(cuttingWidgets, false);
+    setWidgetsVisible(documentWidgets, false);
     refreshElements();
 
     while (window.isOpen())
@@ -1774,6 +1786,8 @@ int main()
             drawSettings(window);
         else if (cuttingFeatureVisible)
             drawCuttingFeature(window);
+        else if (documentSectionVisible)
+            drawDocumentSection(window);
         else
             drawDashboard(window);
         gui.draw();
