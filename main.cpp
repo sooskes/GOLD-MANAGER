@@ -1245,8 +1245,7 @@ void drawDashboard(sf::RenderWindow& window)
     logo.setFillColor(colors.accent);
     window.draw(logo);
 
-    drawLine(window, {10.f, 431.f}, {234.f, 431.f}, colors.border);
-    drawRect(window, 27.f, 532.f, 9.f, 9.f, colors.positive);
+    drawLine(window, {10.f, 480.f}, {234.f, 480.f}, colors.border);
 
     for (float x : {274.f, 544.f, 814.f, 1084.f})
     {
@@ -1744,8 +1743,6 @@ int main()
     auto exitButton = addButton(gui, "Exit", "خروج", 10.f, 481.f, 224.f, 40.f,
                                 ButtonRole::Navigation);
     exitButton->onPress([&window] { window.close(); });
-    addLabel(gui, "YOUR STORE", "فروشگاه شما", 27.f, 550.f, 10, Tone::Muted, true);
-    addLabel(gui, "Open for business", "فروشگاه باز است", 46.f, 576.f, 13, Tone::Secondary);
 
     setWidgetsVisible(settingsWidgets, false);
     setWidgetsVisible(cuttingWidgets, false);
