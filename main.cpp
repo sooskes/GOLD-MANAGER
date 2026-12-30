@@ -992,7 +992,7 @@ void refreshDiagramAnnotations()
                                   static_cast<float>(cutsOnPage + 1);
         const float arrowY = CuttingTopViewY + CuttingTopViewHeight * rowFraction;
         const std::string distance = formatNumber(cuttingPlan.distancesFromA[i], 2);
-        addAnnotation(distance + " cm", persianDigits(distance) + " cm",
+        addAnnotation(distance + " mm", persianDigits(distance) + " mm",
                       CuttingDiagramBarX - 36.f, arrowY, 12, true, 70.f);
 
         const float startX = CuttingDiagramBarX + CuttingDiagramBarWidth * startFraction;
@@ -1037,17 +1037,17 @@ void refreshCuttingResultPage()
         const std::string targetWeight = formatNumber(cuttingPlan.targetWeightsAt750[i], 2);
         const std::string sourceWeight = formatNumber(cuttingPlan.sourcePieceWeights[i], 2);
         const std::string purity = std::to_string(static_cast<int>(cuttingPlan.purity));
-        const std::string fromACm = formatNumber(distanceFromA, 2);
-        const std::string fromBCm = formatNumber(distanceFromB, 2);
+        const std::string fromAMm = formatNumber(distanceFromA, 2);
+        const std::string fromBMm = formatNumber(distanceFromB, 2);
         english += "\nCut " + index + " — target " + targetWeight + " g @750; take " +
-                   sourceWeight + " g from @" + purity + "\nA: " + fromACm +
-                   " cm | B: " + fromBCm + " cm";
+                   sourceWeight + " g from @" + purity + "\nA: " + fromAMm +
+                   " mm | B: " + fromBMm + " mm";
         persian += "\nبرش " + persianDigits(index) + " — هدف " +
                    persianDigits(targetWeight) + " g @750؛ برش " +
                    persianDigits(sourceWeight) + " g از شمش با عیار " +
-                   persianDigits(purity) + "\nA: " + persianDigits(fromACm) +
-                   " cm | B: " +
-                   persianDigits(fromBCm) + " cm";
+                   persianDigits(purity) + "\nA: " + persianDigits(fromAMm) +
+                   " mm | B: " +
+                   persianDigits(fromBMm) + " mm";
         if (i + 1 < end)
         {
             english += "\n--------------------";
@@ -1188,8 +1188,7 @@ void calculateCuttingPlan()
     }
 
     const double totalHeightArea = length * (heightAtA + heightAtB) / 2.0;
-    if (!std::isfinite(totalHeightArea) || totalHeightArea <= 0.0 || !std::isfinite(width * 10.0) ||
-        !std::isfinite(length * 10.0))
+    if (!std::isfinite(totalHeightArea) || totalHeightArea <= 0.0)
     {
         showCuttingError("Measurements are too large to calculate reliably.",
                          "اندازه‌ها برای محاسبه بیش از حد بزرگ هستند.");
@@ -1647,10 +1646,10 @@ int main()
     const std::array<std::pair<std::string, std::string>, CuttingInputCount> cuttingFieldLabels{{
         {"Total bar weight (g)", "وزن کل شمش (گرم)"},
         {"Desired weight at 750 (g)", "وزن هدف در عیار ۷۵۰ (g)"},
-        {"Bar length (cm)", "طول شمش (cm)"},
-        {"Bar width (cm)", "عرض شمش (cm)"},
-        {"Height at End A (cm)", "ارتفاع انتهای A (cm)"},
-        {"Height at End B (cm)", "ارتفاع انتهای B (cm)"},
+        {"Bar length (mm)", "طول شمش (mm)"},
+        {"Bar width (mm)", "عرض شمش (mm)"},
+        {"Height at End A (mm)", "ارتفاع انتهای A (mm)"},
+        {"Height at End B (mm)", "ارتفاع انتهای B (mm)"},
         {"Bar purity (1-999)", "عیار شمش (۱ تا ۹۹۹)"},
     }};
     const std::array<float, 3> inputColumns{326.f, 674.f, 1022.f};
