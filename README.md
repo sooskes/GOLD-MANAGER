@@ -26,19 +26,35 @@ The compiled release can be run on Windows without a separate C++ compiler.
 
 ### Dashboard
 
+<p align="center">
+  <img src="screenshots/Overview.png" alt="Gold Manager dashboard" width="900">
+</p>
+
 The dashboard provides a quick overview of the shop's current gold price, transactions, purchases, and sales.
 
-### Gold Extension Calculator
+### Bar Cutting Calculator
 
-Calculate gold ring dimensions and visualize the required length for a selected size.
+<p align="center">
+  <img src="screenshots/Features-1.png" alt="Gold Manager bar calculator before calculation" width="900">
+</p>
 
-### Ring Calculation Details
+Enter bar dimensions and target weights to calculate a cutting plan.
 
-Enter ring and gold measurements to calculate dimensions, weight, and the extension required for each half.
+### Cutting Plan Results
+
+<p align="center">
+  <img src="screenshots/Features-2.png" alt="Gold Manager bar calculation results" width="900">
+</p>
+
+Review the proposed cuts, remaining bar section, and cut positions in the visual plan.
 
 ### Settings
 
-Configure the application language, theme, date format, language bar behavior.
+<p align="center">
+  <img src="screenshots/Settings.png" alt="Gold Manager language, theme, and display settings" width="900">
+</p>
+
+Choose the application language, light or dark theme, and windowed or borderless fullscreen display.
 
 ## Built With
 
@@ -63,6 +79,13 @@ Configure the application language, theme, date format, language bar behavior.
 
 ```text
 GOLD-MANAGER/
+├── screenshots/
+│   ├── Overview.png
+│   ├── Features-1.png
+│   ├── Features-2.png
+│   └── Settings.png
+├── src/
+│   └── main.cpp
 ├── README.md
 └── .gitignore
 ```
