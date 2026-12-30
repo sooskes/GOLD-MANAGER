@@ -147,7 +147,7 @@ bool darkMode = false;
 bool persianLanguage = true;
 bool settingsVisible = false;
 bool cuttingFeatureVisible = false;
-bool documentSectionVisible = false;
+bool placeholderSectionVisible = false;
 bool borderlessFullscreen = false;
 std::optional<std::filesystem::path> appSettingsFile;
 float uiScale = 1.f;
@@ -161,11 +161,12 @@ std::vector<tgui::Widget::Ptr> sidebarWidgets;
 std::vector<tgui::Widget::Ptr> dashboardWidgets;
 std::vector<tgui::Widget::Ptr> settingsWidgets;
 std::vector<tgui::Widget::Ptr> cuttingWidgets;
-std::vector<tgui::Widget::Ptr> documentWidgets;
+std::vector<tgui::Widget::Ptr> placeholderWidgets;
 std::vector<tgui::Widget::Ptr>* currentWidgets = nullptr;
 std::array<CuttingInput, CuttingInputCount> cuttingInputs;
 std::size_t cuttingResultElement{};
 std::size_t cuttingCutLegendElement{};
+std::size_t placeholderTitleElement{};
 tgui::Button::Ptr previousCutPageButton;
 tgui::Button::Ptr nextCutPageButton;
 bool cuttingOutputActive{};
@@ -1265,7 +1266,7 @@ void drawSettings(sf::RenderWindow& window)
     drawRect(window, 300.f, 487.f, 1074.f, 125.f, colors.raised, colors.border);
 }
 
-void drawDocumentSection(sf::RenderWindow& window)
+void drawPlaceholderSection(sf::RenderWindow& window)
 {
     const Palette& colors = palette();
     drawRect(window, 274.f, 150.f, 1126.f, 715.f, colors.surface, colors.border);
@@ -1499,15 +1500,21 @@ void setWindowMode(sf::RenderWindow& window, tgui::Gui& gui, bool fullscreen)
     saveSettings();
 }
 
-void setCurrentSection(bool showSettings, bool showCuttingFeature, bool showDocumentSection)
+void setCurrentSection(bool showSettings, bool showCuttingFeature, bool showPlaceholder,
+                       std::string placeholderTitleEnglish, std::string placeholderTitlePersian)
 {
     settingsVisible = showSettings;
     cuttingFeatureVisible = showCuttingFeature;
-    documentSectionVisible = showDocumentSection;
-    setWidgetsVisible(dashboardWidgets, !showSettings && !showCuttingFeature && !showDocumentSection);
+    placeholderSectionVisible = showPlaceholder;
+    setWidgetsVisible(dashboardWidgets, !showSettings && !showCuttingFeature && !showPlaceholder);
     setWidgetsVisible(settingsWidgets, showSettings);
     setWidgetsVisible(cuttingWidgets, showCuttingFeature);
-    setWidgetsVisible(documentWidgets, showDocumentSection);
+    setWidgetsVisible(placeholderWidgets, showPlaceholder);
+    if (showPlaceholder)
+    {
+        elements[placeholderTitleElement].english = std::move(placeholderTitleEnglish);
+        elements[placeholderTitleElement].persian = std::move(placeholderTitlePersian);
+    }
     updateHeader();
 }
 } // namespace
@@ -1590,7 +1597,8 @@ int main()
              "پس از ثبت، اطلاعات در این بخش نمایش داده می‌شود.",
              1000.f, 500.f, 12, Tone::Muted);
 
-    currentWidgets = &documentWidgets;
+    currentWidgets = &placeholderWidgets;
+    placeholderTitleElement = elements.size();
     addLabel(gui, "Register Document", "ثبت سند", 326.f, 180.f, 22, Tone::Primary, true);
 
     currentWidgets = &settingsWidgets;
@@ -1733,11 +1741,18 @@ int main()
                                 ButtonRole::Navigation, ChoiceGroup::None, -1, static_cast<int>(i));
         const bool isSettings = navigation[i].first == "Settings";
         const bool isCuttingFeature = navigation[i].first == "Melted Gold Bar Cutting";
-        const bool isDocumentSection = navigation[i].first == "Register Document";
-        button->onPress([i, isSettings, isCuttingFeature, isDocumentSection]
+        const bool isPlaceholder = navigation[i].first == "Register Document" ||
+                                   navigation[i].first == "Transactions" ||
+                                   navigation[i].first == "Inventory" ||
+                                   navigation[i].first == "Reports";
+        const std::string pageTitleEnglish = navigation[i].first;
+        const std::string pageTitlePersian = navigation[i].second;
+        button->onPress([i, isSettings, isCuttingFeature, isPlaceholder,
+                         pageTitleEnglish, pageTitlePersian]
         {
             selectedNavigation = static_cast<int>(i);
-            setCurrentSection(isSettings, isCuttingFeature, isDocumentSection);
+            setCurrentSection(isSettings, isCuttingFeature, isPlaceholder,
+                              pageTitleEnglish, pageTitlePersian);
         });
     }
     auto exitButton = addButton(gui, "Exit", "خروج", 10.f, 481.f, 224.f, 40.f,
@@ -1746,7 +1761,7 @@ int main()
 
     setWidgetsVisible(settingsWidgets, false);
     setWidgetsVisible(cuttingWidgets, false);
-    setWidgetsVisible(documentWidgets, false);
+    setWidgetsVisible(placeholderWidgets, false);
     refreshElements();
 
     while (window.isOpen())
@@ -1783,8 +1798,8 @@ int main()
             drawSettings(window);
         else if (cuttingFeatureVisible)
             drawCuttingFeature(window);
-        else if (documentSectionVisible)
-            drawDocumentSection(window);
+        else if (placeholderSectionVisible)
+            drawPlaceholderSection(window);
         else
             drawDashboard(window);
         gui.draw();
