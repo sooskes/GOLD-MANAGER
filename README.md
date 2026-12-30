@@ -17,7 +17,7 @@ The compiled release can be run on Windows without a separate C++ compiler.
 - Gold purchase and sale entry
 - Customer and transaction management
 - Reports and activity history
-- Ring size and weight calculations
+- Bar size and weight calculations
 - Persian and English interface support
 - Light and dark interface themes
 - Configurable application and display settings
@@ -38,7 +38,7 @@ Enter ring and gold measurements to calculate dimensions, weight, and the extens
 
 ### Settings
 
-Configure the application language, theme, date format, language bar behavior, and keyboard shortcuts.
+Configure the application language, theme, date format, language bar behavior.
 
 ## Built With
 
