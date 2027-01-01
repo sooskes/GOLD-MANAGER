@@ -79,15 +79,19 @@ Choose the application language, light or dark theme, and windowed or borderless
 
 ```text
 GOLD-MANAGER/
-├── screenshots/
-│   ├── Overview.png
-│   ├── Features-1.png
-│   ├── Features-2.png
-│   └── Settings.png
+├── assets/
+│   └── screenshots/
+│       ├── Features-1.png
+│       ├── Features-2.png
+│       ├── Overview.png
+│       └── Settings.png
+├── docs/
+│   └── README.md
 ├── src/
 │   └── main.cpp
-├── README.md
-└── .gitignore
+├── .gitignore
+├── CMakeLists.txt
+└── README.md
 ```
 
 ## Author
