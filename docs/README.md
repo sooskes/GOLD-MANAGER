@@ -7,7 +7,7 @@ The display setting can switch to borderless fullscreen at the desktop resolutio
 
 In this workspace, press **Ctrl+Shift+B** to build with the installed MinGW compiler, or select **Run Goma** from the VS Code task list to build and launch it. Both build configurations create a Windows GUI application, so no extra console window opens.
 
-`.vscode/tasks.json` is optional and only provides the VS Code build/run shortcuts; it is not needed to run the app. Keep `CMakeLists.txt` if you want to configure/build with CMake; it describes the project and its SFML/TGUI dependencies.
+Keep `CMakeLists.txt` if you want to configure/build with CMake; it describes the project and its SFML/TGUI dependencies.
 
 Install SFML 3, TGUI 1.13 built with its SFML-Graphics backend, and CMake. Then configure with the folders containing each library's CMake package:
 
